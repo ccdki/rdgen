@@ -821,7 +821,7 @@ jobs:
         if: ${{ env.rdgen == 'true' }}
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.filename }}
+          name: rdgen-client-${{ env.filename }}
           path: |
             ./SignOutput/${{ env.filename }}.exe
             ./SignOutput/${{ env.filename }}.msi
