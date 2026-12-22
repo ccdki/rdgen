@@ -806,6 +806,7 @@ jobs:
 
       - name: send file to rdgen server
         if: ${{ env.rdgen == 'true' }}
+        continue-on-error: true
         uses: nick-fields/retry@v4
         with:
           timeout_minutes: 10
@@ -815,6 +816,17 @@ jobs:
           command: |
             curl -i -X POST -H "Content-Type: multipart/form-data" -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.exe" -F "uuid=${{ env.uuid }}" ${{ secrets.GENURL }}/save_custom_client
             curl -i -X POST -H "Content-Type: multipart/form-data" -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.msi" -F "uuid=${{ env.uuid }}" ${{ secrets.GENURL }}/save_custom_client || true
+
+      - name: Upload client artifact
+        if: ${{ env.rdgen == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.filename }}
+          path: |
+            ./SignOutput/${{ env.filename }}.exe
+            ./SignOutput/${{ env.filename }}.msi
+          retention-days: 1
+          if-no-files-found: warn
 
       - name: send file to api server
         if: ${{ env.rdgen == 'false' }}
